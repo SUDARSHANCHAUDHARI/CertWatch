@@ -11,6 +11,15 @@
 
 Lists iOS code-signing identities and provisioning profiles with expiry, flagging what's expiring soon — so a build never fails the morning of a release. Stdlib only (security/plist).
 
+## Installation
+
+Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+
+```bash
+git clone https://github.com/SUDARSHANCHAUDHARI/CertWatch.git
+cd CertWatch
+```
+
 ## Usage
 
 ```bash
@@ -21,6 +30,10 @@ python3 cert_watch.py --about
 ## Requirements
 
 - Python 3 (standard library only — no dependencies)
+
+## Tools catalog
+
+Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 
