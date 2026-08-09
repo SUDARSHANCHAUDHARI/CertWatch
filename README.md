@@ -11,6 +11,13 @@
 
 Lists iOS code-signing identities and provisioning profiles with expiry, flagging what's expiring soon — so a build never fails the morning of a release. Stdlib only (security/plist).
 
+## Screenshot
+
+<!-- Add a screenshot at docs/screenshot.png, then uncomment:
+<p align="center"><img src="docs/screenshot.png" alt="CertWatch screenshot" width="640"></p>
+-->
+_Screenshot coming soon._
+
 ## Installation
 
 Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
