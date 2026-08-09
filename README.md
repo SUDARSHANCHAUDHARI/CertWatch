@@ -1,5 +1,33 @@
-# CertWatch
+<h1 align="center">CertWatch</h1>
 
-Lists iOS code-signing identities and provisioning profiles with expiry, flagging what's
+<p align="center">Lists iOS code-signing identities and provisioning profiles with expiry, flagging what's expiring soon — so a…</p>
 
-Part of SudarshanTechLabs Tools. MIT licensed.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white" alt="Python 3">
+  <img src="https://img.shields.io/badge/platform-macOS-000000?logo=apple" alt="macOS">
+  <img src="https://img.shields.io/badge/version-1.0-6f42c1" alt="Version 1.0">
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
+</p>
+
+Lists iOS code-signing identities and provisioning profiles with expiry, flagging what's expiring soon — so a build never fails the morning of a release. Stdlib only (security/plist).
+
+## Usage
+
+```bash
+python3 cert_watch.py [--days 30]     # warn on profiles/certs expiring within N days
+python3 cert_watch.py --about
+```
+
+## Requirements
+
+- Python 3 (standard library only — no dependencies)
+
+## About
+
+**CertWatch** v1.0 — part of the SudarshanTechLabs Tools collection.
+
+Author: Sudarshan Chaudhari · Company: SudarshanTechLabs  
+© 2026 SudarshanTechLabs. All rights reserved.  
+[sunny.sudarshan@gmail.com](mailto:sunny.sudarshan@gmail.com)
+
+Licensed under the [MIT License](LICENSE).
