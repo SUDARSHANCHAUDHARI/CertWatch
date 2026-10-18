@@ -40,7 +40,9 @@ def profile_expiry(path: Path):
         pl = plistlib.loads(data[s:e + 8])
     except Exception:
         return None, None
-    return pl.get("Name"), pl.get("ExpirationDate")
+    exp = pl.get("ExpirationDate")
+    # plistlib returns naive datetimes that are UTC; make them aware to compare with now
+    return pl.get("Name"), exp.replace(tzinfo=timezone.utc) if exp else None
 
 
 def main():
