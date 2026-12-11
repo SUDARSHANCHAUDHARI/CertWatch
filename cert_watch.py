@@ -3,7 +3,8 @@
 cert_watch.py — CertWatch (SudarshanTechLabs)   [partly verifiable]
 
 Lists iOS code-signing identities and provisioning profiles with expiry, flagging what's
-expiring soon — so a build never fails the morning of a release. Stdlib only (security/plist).
+expiring soon — so a build never fails the morning of a release. Stdlib only;
+shells out to security and openssl, both shipped with macOS.
 
 Usage:
   python3 cert_watch.py [--days 30]     # warn on profiles/certs expiring within N days
@@ -28,10 +29,48 @@ def clean(s) -> str:
     return re.sub(r"[\x00-\x1f\x7f-\x9f]", "?", str(s))
 
 
-def identities():
-    r = subprocess.run(["security", "find-identity", "-v", "-p", "codesigning"],
+def parse_identities(out: str) -> list:
+    # no -v: expired identities are listed too; valid ones appear twice, so dedupe by SHA-1
+    seen = {}
+    for sha1, name in re.findall(r'\d+\)\s+([0-9A-F]{40})\s+"([^"]+)"', out):
+        seen.setdefault(sha1, name)
+    return [(name, sha1) for sha1, name in seen.items()]
+
+
+def parse_enddate(out: str):
+    # openssl x509 -enddate prints e.g. "notAfter=Feb 24 07:13:20 2036 GMT"
+    m = re.search(r"notAfter=(.+?)\s*$", out, re.M)
+    if not m:
+        return None
+    try:
+        return datetime.strptime(m.group(1), "%b %d %H:%M:%S %Y GMT").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def identities() -> list:
+    r = subprocess.run(["security", "find-identity", "-p", "codesigning"],
                        capture_output=True, text=True)
-    return re.findall(r'\d+\)\s+[0-9A-F]+\s+"([^"]+)"', r.stdout)
+    return parse_identities(r.stdout)
+
+
+def cert_expiry(name: str, sha1: str):
+    r = subprocess.run(["security", "find-certificate", "-a", "-Z", "-p", "-c", name],
+                       capture_output=True, text=True)
+    # several certs can share a name; pick the PEM that follows this identity's SHA-1
+    m = re.search(rf"SHA-1 hash: {sha1}\s+(-----BEGIN CERTIFICATE-----.+?-----END CERTIFICATE-----)",
+                  r.stdout, re.S)
+    if not m:
+        return None
+    o = subprocess.run(["openssl", "x509", "-noout", "-enddate"],
+                       input=m.group(1), capture_output=True, text=True)
+    return parse_enddate(o.stdout)
+
+
+def status(exp, now, warn_days):
+    days = (exp - now).days
+    col = R if days < 0 else Y if days <= warn_days else G
+    return col, "EXPIRED" if days < 0 else f"{days}d left"
 
 
 def profile_expiry(path: Path):
@@ -66,8 +105,13 @@ def main():
 
     ids = identities()
     print(f"\n{B}  Code-signing identities ({len(ids)}){W}")
-    for name in ids:
-        print(f"  • {clean(name)}")
+    for name, sha1 in ids:
+        exp = cert_expiry(name, sha1)
+        if exp is None:
+            print(f"  {DIM}{'unknown':>10}{W}  {clean(name)}")
+            continue
+        col, tag = status(exp, now, a.days)
+        print(f"  {col}{tag:>10}{W}  {clean(name)}")
 
     print(f"\n{B}  Provisioning profiles{W}")
     if not PROFILES.exists():
@@ -78,9 +122,7 @@ def main():
         if exp:
             rows.append((exp, name or p.name))
     for exp, name in sorted(rows):
-        days = (exp - now).days
-        col = R if days < 0 else Y if days <= a.days else G
-        tag = "EXPIRED" if days < 0 else f"{days}d left"
+        col, tag = status(exp, now, a.days)
         print(f"  {col}{tag:>10}{W}  {clean(name)}")
     if not rows:
         print(f"  {DIM}no profiles found{W}")

@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
 </p>
 
-Lists iOS code-signing identities and provisioning profiles with expiry, flagging what's expiring soon — so a build never fails the morning of a release. Stdlib only (security/plist).
+Lists iOS code-signing identities and provisioning profiles with expiry, flagging what's expiring soon — so a build never fails the morning of a release. Stdlib only; shells out to security and openssl, both shipped with macOS.
 
 ## Screenshot
 
